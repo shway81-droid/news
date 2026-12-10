@@ -2,11 +2,27 @@ name: Daily Newspaper Bot
 
 on:
   # 매일 오전 9시 (KST) = 0시 (UTC) 실행
+  # 예비용: GitHub schedule은 몇 시간씩 늦을 수 있음. 이미 보냈으면 가드가 건너뛴다.
   schedule:
     - cron: '0 0 * * *'
 
-  # 수동 실행 가능
+  # 정시 실행은 외부 스케줄러(cron-job.org)가 이 트리거를 호출한다 (docs/external-scheduler.md)
+  # GitHub 화면에서 수동 실행 시, 오늘 이미 보냈으면 건너뛴다. 다시 보내려면 force 체크.
   workflow_dispatch:
+    inputs:
+      force:
+        description: '오늘 이미 보냈어도 다시 전송'
+        type: boolean
+        default: false
+
+# 외부 스케줄러 호출과 늦게 도착한 schedule이 겹쳐도 하나씩 차례로 실행되게 한다
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write   # 중복 실행 확인 및 자기 취소용
 
 jobs:
   send-daily-news:
@@ -16,17 +32,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Skip if already sent this slot
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT_KST: '09:00'
+          FORCE: ${{ inputs.force }}
+        run: python3 .github/scripts/run_guard.py
+
       - name: Set up Python
+        if: steps.guard.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run daily news bot
+        if: steps.guard.outputs.skip != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
