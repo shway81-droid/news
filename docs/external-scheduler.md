@@ -1,5 +1,8 @@
 # 외부 스케줄러 설정 안내 (cron-job.org)
 
+> 현재(2026-12)는 **Claude 예약 작업**이 `repository_dispatch`로 정시 실행을 맡고 있습니다(CLAUDE.md 참고).
+> 이 문서는 Claude 예약 작업 대신, 또는 함께 cron-job.org를 쓰고 싶을 때의 안내입니다.
+
 ## 왜 필요한가요?
 
 GitHub Actions의 예약 실행(`schedule`)은 정해진 시각을 보장하지 않습니다.

@@ -82,22 +82,28 @@ naver_news.py + rss_fetcher.py → news_ranker.py (Groq AI, TOP3)  ┘
 
 ## 실행 스케줄 (GitHub Actions)
 
-GitHub `schedule`은 몇 시간씩 지연되므로(2026-12 기준 5~24시간) **정시 실행은 외부 스케줄러
-(cron-job.org)가 `workflow_dispatch` API를 호출**하고, `schedule`은 예비용으로 둔다.
-설정 방법: `docs/external-scheduler.md`
+GitHub `schedule`은 몇 시간씩 지연되므로(2026-12 기준 5~24시간) **정시 실행은 Claude 예약 작업이
+각 슬롯 3분 전에 `repository_dispatch` 이벤트를 보내는 방식**으로 하고, `schedule`은 예비용으로 둔다.
+(Claude GitHub 앱은 Actions 권한이 없어 `workflow_dispatch`는 403 → contents 권한으로 되는 `repository_dispatch` 사용)
 
-| 워크플로우 | 전송 시각 (KST, `SLOT_KST`) |
-|---|---|
-| `daily_briefing.yml` | 06:30 |
-| `daily_news.yml` | 07:00 |
-| `daily_economy_news.yml` | 08:00 |
-| `daily_daily_news.yml` | 09:00 |
+```bash
+gh api -X POST repos/shway81-droid/news/dispatches -f event_type=send-briefing
+```
+
+| 워크플로우 | 전송 시각 (KST, `SLOT_KST`) | `event_type` | Claude 예약 작업 실행 |
+|---|---|---|---|
+| `daily_briefing.yml` | 06:30 | `send-briefing` | 06:27 |
+| `daily_news.yml` | 07:00 | `send-tech-news` | 06:57 |
+| `daily_economy_news.yml` | 08:00 | `send-economy-news` | 07:57 |
+| `daily_daily_news.yml` | 09:00 | `send-daily-news` | 08:57 |
+
+외부 스케줄러(cron-job.org)로 바꾸려면 `docs/external-scheduler.md` 참고.
 
 - 중복 방지: 각 워크플로우 첫 단계의 `.github/scripts/run_guard.py`가 이번 슬롯(`SLOT_KST` 5분 전부터) 이후
   같은 워크플로우의 성공한 실행이 있으면 자기 실행을 취소한다(건너뛴 실행은 '취소됨'으로 남음).
 - `concurrency`로 같은 워크플로우는 한 번에 하나씩만 실행된다.
 - 수동 재전송: Run workflow에서 `force` 체크.
-- 전송 시각 변경 시 cron-job.org 시각과 워크플로우의 `SLOT_KST`를 함께 바꾼다.
+- 전송 시각 변경 시 예약 작업 시각과 워크플로우의 `SLOT_KST`를 함께 바꾼다.
 
 ## 주요 모듈
 
