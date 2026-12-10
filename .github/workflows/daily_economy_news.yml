@@ -6,7 +6,11 @@ on:
   schedule:
     - cron: '0 23 * * *'
 
-  # 정시 실행은 외부 스케줄러(cron-job.org)가 이 트리거를 호출한다 (docs/external-scheduler.md)
+  # 정시 실행: Claude 예약 작업이 이 이벤트를 보낸다 (repository_dispatch, event_type=send-economy-news)
+  repository_dispatch:
+    types: [send-economy-news]
+
+  # 외부 스케줄러(cron-job.org 등)를 쓸 때는 이 트리거를 호출한다 (docs/external-scheduler.md)
   # GitHub 화면에서 수동 실행 시, 오늘 이미 보냈으면 건너뛴다. 다시 보내려면 force 체크.
   workflow_dispatch:
     inputs:
