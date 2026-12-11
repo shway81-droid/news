@@ -83,7 +83,10 @@ naver_news.py + rss_fetcher.py → news_ranker.py (Groq AI, TOP3)  ┘
 ## 실행 스케줄 (GitHub Actions)
 
 GitHub `schedule`은 몇 시간씩 지연되므로(2026-12 기준 5~24시간) **정시 실행은 Claude 예약 작업이
-각 슬롯 3분 전에 `repository_dispatch` 이벤트를 보내는 방식**으로 하고, `schedule`은 예비용으로 둔다.
+각 슬롯 3분 전에 `repository_dispatch` 이벤트를 보내는 방식**으로 했다.
+
+> 2026-12-11: 뉴스는 Gmail로 받기로 바꿔 텔레그램 발송을 멈췄다. Claude 예약 작업 4개는 꺼졌고,
+> 워크플로우의 예비용 `schedule`(cron)도 지웠다. 다시 쓰려면 `repository_dispatch`나 Run workflow로 수동 실행한다.
 (Claude GitHub 앱은 Actions 권한이 없어 `workflow_dispatch`는 403 → contents 권한으로 되는 `repository_dispatch` 사용)
 
 ```bash

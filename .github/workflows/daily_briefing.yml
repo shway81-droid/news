@@ -1,12 +1,6 @@
 name: Daily Briefing Bot
 
 on:
-  # 매일 오전 6시 30분 (KST) = 전날 21시 30분 (UTC) 실행
-  # 미국 증시 마감(겨울 06:00 / 여름 05:00 KST) 이후라 전일 종가 확보됨
-  # 예비용: GitHub schedule은 몇 시간씩 늦을 수 있음. 이미 보냈으면 가드가 건너뛴다.
-  schedule:
-    - cron: '30 21 * * *'
-
   # 정시 실행: Claude 예약 작업이 이 이벤트를 보낸다 (repository_dispatch, event_type=send-briefing)
   repository_dispatch:
     types: [send-briefing]
